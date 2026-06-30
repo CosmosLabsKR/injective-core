@@ -20,6 +20,8 @@ CONTRACT_SOURCES="
 ./src/tests/StakingTest.sol
 ./src/Oracle.sol
 ./src/tests/OracleTest.sol
+./src/ICS20.sol
+./src/tests/ICS20Test.sol
 "
 
 pushd injective-chain/modules/evm/precompiles/bindings
@@ -132,6 +134,17 @@ CONTRACT=OracleTest
 echo "\n\n🦋 $CONTRACT...\n\n"
 mkdir -p cosmos/precompile/oracle/test && \
 ${abigen} --pkg oracle --abi "$OUT_DIR/$CONTRACT.sol/$CONTRACT.abi" --bin "$OUT_DIR/$CONTRACT.sol/$CONTRACT.bin" --out "cosmos/precompile/oracle/test/oracle_test.abigen.go" --type $CONTRACT
+
+# ics20
+CONTRACT=ICS20
+echo "\n\n🦋 $CONTRACT...\n\n"
+mkdir -p cosmos/precompile/ics20 && \
+${abigen} --pkg ics20 --abi "$OUT_DIR/$CONTRACT.sol/$CONTRACT.abi" --bin "$OUT_DIR/$CONTRACT.sol/IICS20Module.bin" --out "cosmos/precompile/ics20/i_ics20_module.abigen.go" --type ICS20Module
+
+CONTRACT=ICS20Test
+echo "\n\n🦋 $CONTRACT...\n\n"
+mkdir -p cosmos/precompile/ics20/test && \
+${abigen} --pkg ics20 --abi "$OUT_DIR/$CONTRACT.sol/$CONTRACT.abi" --bin "$OUT_DIR/$CONTRACT.sol/$CONTRACT.bin" --out "cosmos/precompile/ics20/test/ics20_test.abigen.go" --type $CONTRACT
 
 echo "🦋 Building and generating bindings for tests..."
 

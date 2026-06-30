@@ -67,6 +67,7 @@ require (
 )
 
 require (
+	cosmossdk.io/x/circuit v0.1.1 // indirect
 	github.com/allegro/bigcache v1.2.1 // indirect
 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
 	github.com/ferranbt/fastssz v0.1.4 // indirect

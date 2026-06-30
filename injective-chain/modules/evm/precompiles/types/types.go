@@ -58,6 +58,14 @@ func CastUint32(input any) (uint32, error) {
 	return res, nil
 }
 
+func CastUint64(input any) (uint64, error) {
+	res, ok := input.(uint64)
+	if !ok {
+		return 0, errors.New("could not cast input to uint64")
+	}
+	return res, nil
+}
+
 func CastInt32(input any) (int32, error) {
 	res, ok := input.(int32)
 	if !ok {
