@@ -34,6 +34,12 @@ Ref: https://keepachangelog.com/en/1.1.0/
 
 # Changelog
 
+## [Unreleased]
+
+### Features
+
+- (evm)  Add ICS20 (IBC transfer) precompile exposing `transfer` for EVM contracts
+
 ## [v1.20.0](https://github.com/InjectiveFoundation/injective-core/releases/tag/v1.20.0) - 2026-06-04
 
 ### Features

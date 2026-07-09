@@ -191,6 +191,17 @@ ictest-pfm: rm-testcache
 	cd interchaintest && go test -v -run TestPacketForwardMiddleware .
 	./scripts/coverage-html.sh interchaintest/coverage/TestPacketForwardMiddleware
 
+ictest-ics20-precompile: rm-testcache
+	rm -rf interchaintest/coverage/TestICS20Precompile
+	cd interchaintest && go test -v -run TestICS20Precompile .
+	./scripts/coverage-html.sh interchaintest/coverage/TestICS20Precompile
+
+# Bring up a standing local devnet (2 EVM injective chains + relayer + transfer
+# channel) and keep it alive until Ctrl+C. Prints RPC/gRPC/EVM endpoints + a
+# funded eth key for use with `cast`. Requires the injective-core:local image.
+localnet-ics20: rm-testcache
+	cd interchaintest && go test -tags localnet -run TestLocalnet -timeout 0 -v .
+
 ictest-lanes: rm-testcache
 	rm -rf interchaintest/coverage/TestLanes
 	cd interchaintest && go test -v -run MempoolLanes .
@@ -307,7 +318,7 @@ ictest-auction-chain-halt-protection: rm-testcache
 	./scripts/coverage-html.sh interchaintest/coverage/Test_AuctionChainHaltProtection
 
 .PHONY: rm-testcache rm-ic-coverage
-.PHONY: ictest-all ictest-basic ictest-upgrade ictest-ibchooks ictest-permissions-wasm-hook ictest-pfm ictest-lanes
+.PHONY: ictest-all ictest-basic ictest-upgrade ictest-ibchooks ictest-permissions-wasm-hook ictest-pfm ictest-ics20-precompile ictest-lanes
 .PHONY: ictest-fixed-gas ictest-fixed-gas-regression ictest-fixed-gas-cross-margin ictest-peggo ictest-peggo-ibc ictest-peggo-rate-limit ictest-evm ictest-circle
 .PHONY: ictest-downtime-detector ictest-chainstream ictest-chainstream-websocket ictest-validator-jailed ictest-wasm-fees-to-auction ictest-chainlink-data-streams
 .PHONY: ictest-ante-multisig ictest-peggy-bad-signature-replay ictest-peggo-unbonded-valset-confirm-test ictest-peggy-valset-slashing-rejoin ictest-peggy-confirm-batch-unbonded ictest-auction-chain-halt-protection ictest-oracle-morpho

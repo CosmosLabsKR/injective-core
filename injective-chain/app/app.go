@@ -157,6 +157,7 @@ import (
 	evmkeeper "github.com/InjectiveLabs/injective-core/injective-chain/modules/evm/keeper"
 	bankpc "github.com/InjectiveLabs/injective-core/injective-chain/modules/evm/precompiles/bank"
 	exchangepc "github.com/InjectiveLabs/injective-core/injective-chain/modules/evm/precompiles/exchange"
+	ics20pc "github.com/InjectiveLabs/injective-core/injective-chain/modules/evm/precompiles/ics20"
 	oraclepc "github.com/InjectiveLabs/injective-core/injective-chain/modules/evm/precompiles/oracle"
 	stakingpc "github.com/InjectiveLabs/injective-core/injective-chain/modules/evm/precompiles/staking"
 	cosmostracing "github.com/InjectiveLabs/injective-core/injective-chain/modules/evm/tracing"
@@ -1186,6 +1187,14 @@ func (app *InjectiveApp) initKeepers(authority string, cfg appconfig.Config, was
 				// function that will only be called at tx time, after full app init.
 				return oraclepc.NewContract(
 					&app.OracleKeeper,
+					storetypes.TransientGasConfig(),
+				)
+			},
+			func(_ sdk.Context, _ ethparams.Rules) vm.PrecompiledContract {
+				// app.TransferKeeper is set later (SetTransferKeeper); this generator is
+				// only called at tx time, after full app init, so the reference is valid.
+				return ics20pc.NewICS20Contract(
+					app.TransferKeeper,
 					storetypes.TransientGasConfig(),
 				)
 			},
