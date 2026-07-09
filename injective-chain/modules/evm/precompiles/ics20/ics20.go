@@ -52,7 +52,7 @@ func init() {
 	}
 }
 
-type ICS20Contract struct {
+type Contract struct {
 	transferMsgServer ibctransfertypes.MsgServer
 	kvGasConfig       storetypes.GasConfig
 }
@@ -70,25 +70,25 @@ func NewICS20Contract(
 	transferKeeper ibctransferkeeper.Keeper,
 	kvGasConfig storetypes.GasConfig,
 ) vm.PrecompiledContract {
-	return &ICS20Contract{
+	return &Contract{
 		transferMsgServer: transferKeeper,
 		kvGasConfig:       kvGasConfig,
 	}
 }
 
-func (c *ICS20Contract) ABI() abi.ABI {
+func (*Contract) ABI() abi.ABI {
 	return ics20ABI
 }
 
-func (c *ICS20Contract) Address() common.Address {
+func (*Contract) Address() common.Address {
 	return ics20ContractAddress
 }
 
-func (*ICS20Contract) Name() string {
+func (*Contract) Name() string {
 	return "INJ_ICS20"
 }
 
-func (c *ICS20Contract) RequiredGas(input []byte) uint64 {
+func (c *Contract) RequiredGas(input []byte) uint64 {
 	if len(input) < 4 {
 		return 0
 	}
@@ -104,15 +104,15 @@ func (c *ICS20Contract) RequiredGas(input []byte) uint64 {
 	return baseCost
 }
 
-func (c *ICS20Contract) Run(evm *vm.EVM, contract *vm.Contract, readonly bool) ([]byte, error) {
-	res, err := c.run(evm, contract, readonly)
+func (c *Contract) Run(evm *vm.EVM, contract *vm.Contract, readonly bool) ([]byte, error) {
+	res, err := c.dispatch(evm, contract, readonly)
 	if err != nil {
 		return types.RevertReasonAndError(err)
 	}
 	return res, nil
 }
 
-func (c *ICS20Contract) run(evm *vm.EVM, contract *vm.Contract, readonly bool) (output []byte, err error) {
+func (c *Contract) dispatch(evm *vm.EVM, contract *vm.Contract, readonly bool) (output []byte, err error) {
 	stateDB := evm.StateDB.(precompiles.ExtStateDB) //nolint:revive // ok
 
 	defer func() {
@@ -151,12 +151,16 @@ func (c *ICS20Contract) run(evm *vm.EVM, contract *vm.Contract, readonly bool) (
 	}
 }
 
-func (c *ICS20Contract) transfer(
+// transfer's readonly flag is the interface-mandated static-call indicator; a
+// state-changing transfer must reject read-only (STATICCALL) execution contexts.
+//
+//nolint:revive // flag-parameter: readonly is required by the precompile handler contract.
+func (c *Contract) transfer(
 	evm *vm.EVM,
 	callerEVM common.Address,
 	caller sdk.AccAddress,
 	method *abi.Method,
-	args []interface{},
+	args []any,
 	readonly bool,
 ) ([]byte, error) {
 	if readonly {
@@ -229,7 +233,7 @@ func (c *ICS20Contract) transfer(
 // underlying cosmos IBC events (send_packet, transfer) are still emitted and
 // committed by the StateDB inside executeNativeAction; this surfaces an
 // EVM-native log for EVM-side consumers.
-func (c *ICS20Contract) emitIBCTransferEvent(evm *vm.EVM, sender common.Address, msg *ibctransfertypes.MsgTransfer) error {
+func (c *Contract) emitIBCTransferEvent(evm *vm.EVM, sender common.Address, msg *ibctransfertypes.MsgTransfer) error {
 	event := ics20ABI.Events[IBCTransferEvent]
 
 	// Non-indexed args, packed in ABI declaration order, become the log data.
@@ -245,7 +249,7 @@ func (c *ICS20Contract) emitIBCTransferEvent(evm *vm.EVM, sender common.Address,
 		return err
 	}
 
-	stateDB := evm.StateDB.(precompiles.ExtStateDB)
+	stateDB := evm.StateDB.(precompiles.ExtStateDB) //nolint:revive // ok
 	stateDB.AddLog(&ethtypes.Log{
 		Address: c.Address(),
 		Topics: []common.Hash{
@@ -258,10 +262,8 @@ func (c *ICS20Contract) emitIBCTransferEvent(evm *vm.EVM, sender common.Address,
 	return nil
 }
 
-/******************************************************************************/
-
-func (c *ICS20Contract) executeNativeAction(evm *vm.EVM, action func(ctx sdk.Context) error) error {
-	stateDB := evm.StateDB.(precompiles.ExtStateDB)
+func (c *Contract) executeNativeAction(evm *vm.EVM, action func(ctx sdk.Context) error) error {
+	stateDB := evm.StateDB.(precompiles.ExtStateDB) //nolint:revive // ok
 	// A nil EventConverter is passed: the underlying cosmos IBC events (send_packet,
 	// transfer) are emitted and committed via the StateDB but are not converted to
 	// EVM logs here. The ABI `IBCTransfer` event is instead emitted explicitly as an

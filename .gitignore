@@ -58,3 +58,6 @@ devel/
 # coverage related
 pkgs.txt
 *.coverprofile
+
+# Local ICS20 devnet runtime artifact (endpoints + ephemeral test keys)
+interchaintest/localnet.env

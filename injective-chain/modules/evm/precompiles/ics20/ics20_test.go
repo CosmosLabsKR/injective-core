@@ -15,11 +15,11 @@ import (
 	storetypes "cosmossdk.io/store/types"
 )
 
-// newTestContract builds an ICS20Contract with only the gas config populated. The
+// newTestContract builds a Contract with only the gas config populated. The
 // keeper/server are nil; these tests exercise only the ABI, gas, and argument
 // marshaling logic, which never touch the keeper.
-func newTestContract() *ICS20Contract {
-	return &ICS20Contract{kvGasConfig: storetypes.TransientGasConfig()}
+func newTestContract() *Contract {
+	return &Contract{kvGasConfig: storetypes.TransientGasConfig()}
 }
 
 func TestABILoadsAllMethodsAndEvent(t *testing.T) {

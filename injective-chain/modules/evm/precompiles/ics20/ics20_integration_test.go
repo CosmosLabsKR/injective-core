@@ -428,12 +428,10 @@ func callSol(t *testing.T, app *injapp.InjectiveApp, ctx sdk.Context, from sdk.A
 	return res.Ret, res.VmError // a non-empty VmError means the contract reverted
 }
 
-// NOTE: the read (query) methods (denomTraces/denomHash/denomTrace) were intentionally
-// removed from the precompile (surface minimization; the standard gRPC/LCD serves
-// them). So there is no longer a test that calls the countTraces/hashByPath/traceByHash
-// methods still present in ICS20Caller.sol via Solidity — the precompile reverts on
-// those unknown selectors. Only the Solidity-initiated write (transfer) path is
-// verified below.
+// NOTE: the read (query) methods (denomTraces/denomHash/denomTrace) are intentionally
+// not part of the precompile (surface minimization; the standard gRPC/LCD serves
+// them). ICS20Caller.sol therefore exposes only the write (transfer) path — matching
+// the precompile surface — which is the only thing verified below.
 
 // TestICS20Precompile_TransferFromDeployedSolidity drives the write path from Solidity:
 // the deployed ICS20Caller.doTransfer() bytecode issues a CALL to precompile.transfer,
